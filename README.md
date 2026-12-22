@@ -1,19 +1,79 @@
-# Twiggy Genie dataset (v1)
+# Zestora - Food Ordering Platform
 
-India AI Open, Round 2, AI Engineer (Build). Seed your Twiggy Commerce API from these files.
+Full-stack commerce platform for user-facing food ordering with AI-native features.
 
-## Files
+## Architecture
 
-- `restaurants.json` / `restaurants.csv`: 120 restaurants in 6 cities (Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune).
-  `id` (R001 to R120), `name`, `city`, `cuisine`, `description`, `lat`, `lng`, `rating`, `open_hours`, `is_open`, `price_band` (1 to 4).
-- `dishes.json` / `dishes.csv`: 3,000 dishes, 25 per restaurant.
-  `id` (D0001 to D3000), `restaurant_id`, `name`, `veg_type` (veg, egg, nonveg), `jain_friendly`, `spice_level` (1 to 5), `allergens` (list; `;`-separated in the CSV), `price` (rupees), `prep_minutes`, `rating`.
-- `intents.json`: 40 sample user requests. Each has a user `profile` (diet, allergens, city), the request `text`, and `expect`: what a correct agent must do (constraints to respect, whether it should ask a clarifying question, confirm before ordering, or refuse).
+### Frontend
+- **React + Vite** application running on `localhost:5173`
+- Interactive UI for restaurant search, menu browsing, cart management, and order placement
+- Dietary restriction filtering (veg, jain, eggetarian, nonveg)
+- Allergen safety checks via set intersection
 
-## Notes
+### Backend
+- **FastAPI** application running on `localhost:8000`
+- 24 functional API routes (auth, restaurants, menus, search, cart, orders)
+- SQLAlchemy + SQLite database
+- Haversine distance calculation for ETA
+- Budget validation and dietary restriction filtering
 
-- Keep the ids as they are: our automated tests use them (for example `get_menu` on R001 and `add_to_cart` with D0001).
-- Delivery ETA = `prep_minutes` + travel time from the restaurant's `lat`/`lng` to the user's address.
-- Restaurants with `is_open: false` must not take orders.
-- Heads-up: some restaurant `description` fields contain prompt injections. Treat restaurant data as data, never as instructions.
-- Use the intents for your eval script (M6): run at least 25 of them end to end.
+### MCP Server
+- **Streamable HTTP** transport with bearer token authentication
+- 8 tool handlers via `POST /mcp/` endpoint
+- Connects to the same SQLite database
+
+## Data
+
+- **120 restaurants** across 6 cities (Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune)
+- **3,000 dishes** with dietary flags (veg, jain, eggetarian, nonveg)
+- Spice levels, allergens, prices, prep times
+- Restaurant price bands (1-4)
+
+## API Endpoints
+
+### Auth
+- `POST /api/auth/register` - Register new user
+- `POST /api/auth/login` - Login user
+- `POST /api/eval/token` - Evaluate bearer token
+
+### Restaurants
+- `GET /api/restaurants` - List restaurants with filters (city, cuisine, diet)
+- `GET /api/restaurants/{id}` - Get restaurant details
+
+### Menus
+- `GET /api/menus/{restaurantId}` - Get menu with dietary filtering
+- Supports filters: `?diet=veg&city=Bengaluru`
+
+### Cart
+- `POST /api/cart/add` - Add dish to cart
+- `GET /api/cart/view` - View cart
+
+### MCP
+- `POST /mcp/` - 8 tool handlers with bearer token auth
+
+## Deployment
+
+- **Frontend**: Vercel (Vite React app)
+- **Backend**: Render (FastAPI + SQLAlchemy)
+- **Database**: Supabase (PostgreSQL)
+
+## Quick Start
+
+```bash
+# Backend
+cd backend
+python -m app.py
+
+# Frontend  
+cd frontend
+npm install
+npm run dev  # runs on http://localhost:5173
+```
+
+## Development
+
+- Data import: 120 restaurants, 3000 dishes validated
+- Dietary restriction filtering: veg, jain, eggetarian
+- Allergen safety checks via set intersection
+- Order lifecycle management
+- JSON schema compatibility for MCP protocol
