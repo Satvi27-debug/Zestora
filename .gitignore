@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Directory config
+.cardio/
+.cardiodb/
+
+# Optional npm cache directory
+.npm/
+
+# Mac OS X
+.DS_Store
+# Windows
+Thumbs.db
+
+# Database
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
